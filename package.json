@@ -1,0 +1,19 @@
+{
+  "name": "web-assembly-demo",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "repository": "https://github.com/bhavinprajapati/web-assembly-demo",
+  "homepage": "https://github.com/bhavinprajapati/web-assembly-demo",
+  "author": "Bhavin Prajapati <bhavin.prajapati@gmail.com>",
+  "scripts": {
+    "start": "npx http-server -p 8080 ."
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "http-server": "^14.1.1"
+  }
+}

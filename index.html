@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>WebAssembly Drawing Example</title>
+    <style>
+        body { display: flex; justify-content: center; align-items: center; height: 100vh; background: #222; }
+        canvas { border: 2px solid #fff; }
+    </style>
+</head>
+<body>
+
+    <canvas id="myCanvas" width="600" height="400"></canvas>
+
+    <script>
+        const width = 600;
+        const height = 400;
+        const canvas = document.getElementById('myCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Fetch and instantiate the compiled WebAssembly file
+        WebAssembly.instantiateStreaming(fetch('graphics.wasm'))
+            .then(obj => {
+                const exports = obj.instance.exports;
+
+                // 1. Tell Wasm to generate the pixel data
+                exports.generate_gradient();
+
+                // 2. Locate the memory address of the pixel buffer
+                const bufferPointer = exports.get_buffer_pointer();
+
+                // 3. Create a view into Wasm's linear memory array
+                const pixelCount = width * height * 4;
+                const wasmMemoryView = new Uint8ClampedArray(
+                    exports.memory.buffer, 
+                    bufferPointer, 
+                    pixelCount
+                );
+
+                // 4. Wrap the data into an ImageData object and draw it
+                const imageData = new ImageData(wasmMemoryView, width, height);
+                ctx.putImageData(imageData, 0, 0);
+            })
+            .catch(err => console.error("Error loading Wasm:", err));
+    </script>
+</body>
+</html>
